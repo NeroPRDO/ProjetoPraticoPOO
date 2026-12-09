@@ -23,7 +23,11 @@ bool existencia::operator<(existencia e) const{
 }
 
 
-existencia::existencia(const armazem *Armazem,const produto *Produto){
-    qtde_prod = 0;
+existencia::existencia(const armazem *Armazem,const produto *Produto,int qtde){
+    qtde_prod = qtde;
 
+}
+
+bool existencia::aumenta_qtde(int n){
+    qtde_prod = qtde_prod + n;
 }
