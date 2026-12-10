@@ -1,7 +1,7 @@
 #include "existencia.h"
 #include "produto.h"
 
-#include <climits>
+using namespace std;
 
 Existencia::Existencia(const Produto& produto, int quantidade)
     : produto(&produto), quantidade(quantidade > 0 ? quantidade : 0) {
@@ -16,7 +16,8 @@ int Existencia::get_qtde() const {
 }
 
 bool Existencia::aumenta_qtde(int unidades) {
-    if (unidades <= 0 || unidades > INT_MAX - quantidade) {
+    const int limite_stock = 2147483647;
+    if (unidades <= 0 || unidades > limite_stock - quantidade) {
         return false;
     }
 
@@ -31,6 +32,12 @@ bool Existencia::diminui_qtde(int unidades) {
 
     quantidade -= unidades;
     return true;
+}
+
+void Existencia::mostra(ostream& saida) const {
+    const Produto& item = get_prod();
+    saida << item.get_codigo() << " - " << item.get_designacao()
+          << " | " << quantidade << " unidade(s)\n";
 }
 
 bool Existencia::operator<(const Existencia& outra) const {

@@ -2,14 +2,16 @@
 
 #include <string>
 
+using namespace std;
+
 class Produto {
 private:
     int codigo;
-    std::string designacao;
+    string designacao;
 
 public:
-    Produto(int codigo, const std::string& designacao);
+    Produto(int codigo, const string& designacao);
     int get_codigo() const;
-    const std::string& get_designacao() const;
+    const string& get_designacao() const;
     bool operator<(const Produto& outro) const;
 };

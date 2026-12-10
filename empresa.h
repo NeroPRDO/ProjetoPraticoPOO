@@ -1,38 +1,41 @@
 #pragma once
 
-#include <iosfwd>
+#include <iostream>
 #include <string>
 
 #include "armazem.h"
 #include "Colecao.h"
 #include "produto.h"
 
+using namespace std;
+
 class Empresa {
 private:
-    std::string nome;
+    string nome;
     Colecao<Produto> produtos;
     Colecao<Armazem> armazens;
 
-    Armazem* procura_armazem(const std::string& sigla) const;
+    Armazem* procura_armazem(const string& sigla) const;
     const Produto* procura_produto(int codigo) const;
 
-    // As existências referem os produtos desta empresa.
-    Empresa(const Empresa&) = delete;
-    Empresa& operator=(const Empresa&) = delete;
+    // Impede a copia da empresa porque as existencias apontam para o seu catalogo.
+    Empresa(const Empresa& outra);
+    Empresa& operator=(const Empresa& outra);
 
 public:
-    explicit Empresa(const std::string& nome);
-    const std::string& get_nome() const;
-    bool adiciona_armazem(const std::string& sigla, const std::string& localizacao);
-    bool altera_armazem(const std::string& sigla, const std::string& localizacao);
-    bool remove_armazem(const std::string& sigla);
-    void lista_armazens(std::ostream& saida) const;
-    bool adiciona_produto(int codigo, const std::string& designacao);
-    void lista_produtos(std::ostream& saida) const;
-    bool adiciona_unidades(const std::string& sigla, int codigo, int unidades);
-    bool transfere_unidades(const std::string& origem, const std::string& destino,
+    Empresa(const string& nome);
+    const string& get_nome() const;
+    bool adiciona_armazem(const string& sigla, const string& localizacao);
+    bool altera_armazem(const string& sigla, const string& localizacao);
+    bool remove_armazem(const string& sigla);
+    void lista_armazens(ostream& saida) const;
+    bool adiciona_produto(int codigo, const string& designacao);
+    void lista_produtos(ostream& saida) const;
+    bool adiciona_unidades(const string& sigla, int codigo, int unidades);
+    bool retira_unidades(const string& sigla, int codigo, int unidades);
+    bool transfere_unidades(const string& origem, const string& destino,
                             int codigo, int unidades);
-    bool mostra_existencias(const std::string& sigla, std::ostream& saida) const;
-    bool quantidade_total(int codigo, long long& total) const;
+    bool mostra_existencias(const string& sigla, ostream& saida) const;
+    bool quantidade_total(int codigo, double& total) const;
     bool tem_mais_armazens_que_produtos() const;
 };

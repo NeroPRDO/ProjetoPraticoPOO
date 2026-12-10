@@ -1,6 +1,8 @@
 #include "produto.h"
 
-Produto::Produto(int codigo, const std::string& designacao)
+using namespace std;
+
+Produto::Produto(int codigo, const string& designacao)
     : codigo(codigo), designacao(designacao) {
 }
 
@@ -8,7 +10,7 @@ int Produto::get_codigo() const {
     return codigo;
 }
 
-const std::string& Produto::get_designacao() const {
+const string& Produto::get_designacao() const {
     return designacao;
 }
 

@@ -1,39 +1,80 @@
 #include "empresa.h"
 
 #include <iostream>
-#include <sstream>
 #include <string>
 
-namespace {
-bool leTexto(const char* mensagem, std::string& texto) {
-    std::cout << mensagem;
-    while (std::getline(std::cin, texto)) {
-        std::string::size_type inicio = texto.find_first_not_of(" \t");
-        if (inicio != std::string::npos) {
-            std::string::size_type fim = texto.find_last_not_of(" \t");
-            texto = texto.substr(inicio, fim - inicio + 1);
+using namespace std;
+
+bool leTexto(const char* mensagem, string& texto) {
+    while (cin) {
+        cout << mensagem;
+        texto = "";
+        string espacos;
+        char caracter;
+
+        while (cin.get(caracter) && caracter != '\n') {
+            if (caracter == ' ' || caracter == '\t') {
+                if (texto != "") {
+                    espacos += caracter;
+                }
+            } else {
+                texto += espacos;
+                texto += caracter;
+                espacos = "";
+            }
+        }
+
+        if (texto != "") {
             return true;
         }
-        std::cout << "Introduza um valor.\n" << mensagem;
+        if (cin) {
+            cout << "Introduza um valor.\n";
+        }
     }
     return false;
 }
 
+bool converteInteiro(const string& texto, int& valor) {
+    string linha = texto + '\n';
+    bool negativo = linha[0] == '-';
+    int inicio = 0;
+    if (negativo || linha[0] == '+') {
+        inicio = 1;
+    }
+    if (linha[inicio] == '\n') {
+        return false;
+    }
+
+    // O valor ainda cabe em double enquanto se verifica se cabe num int.
+    const double limite = negativo ? 2147483648.0 : 2147483647.0;
+    double numero = 0;
+    for (int i = inicio; linha[i] != '\n'; ++i) {
+        if (linha[i] < '0' || linha[i] > '9') {
+            return false;
+        }
+        numero = numero * 10 + (linha[i] - '0');
+        if (numero > limite) {
+            return false;
+        }
+    }
+
+    valor = (int)(negativo ? -numero : numero);
+    return true;
+}
+
 bool leInteiro(const char* mensagem, int& valor) {
-    std::string texto;
+    string texto;
     while (leTexto(mensagem, texto)) {
-        std::istringstream entrada(texto);
-        char extra;
-        if (entrada >> valor && !(entrada >> extra)) {
+        if (converteInteiro(texto, valor)) {
             return true;
         }
-        std::cout << "Introduza um numero inteiro valido.\n";
+        cout << "Introduza um numero inteiro valido.\n";
     }
     return false;
 }
 
 void mostraMenu(const Empresa& empresa) {
-    std::cout << "\n=== Gestao de Existencias | " << empresa.get_nome() << " ===\n"
+    cout << "\n=== Gestao de Existencias | " << empresa.get_nome() << " ===\n"
               << " 1. Registar armazem\n"
               << " 2. Listar armazens\n"
               << " 3. Alterar a localizacao de um armazem\n"
@@ -45,27 +86,28 @@ void mostraMenu(const Empresa& empresa) {
               << " 9. Consultar existencias de um armazem\n"
               << "10. Consultar quantidade total de um produto\n"
               << "11. Verificar se ha mais armazens do que produtos\n"
+              << "12. Retirar unidades por venda\n"
               << " 0. Sair\n";
 }
 
 void mostraResultado(bool sucesso, const char* confirmacao, const char* erro) {
-    std::cout << (sucesso ? confirmacao : erro) << '\n';
-}
+    cout << (sucesso ? confirmacao : erro) << '\n';
 }
 
 int main() {
     Empresa empresa("Empresa");
+    cout.precision(16);
 
-    while (std::cin) {
+    while (cin) {
         mostraMenu(empresa);
         int opcao;
         if (!leInteiro("Opcao: ", opcao) || opcao == 0) {
             break;
         }
 
-        std::string sigla, localizacao, destino, designacao;
+        string sigla, localizacao, destino, designacao;
         int codigo, unidades;
-        long long total;
+        double total;
 
         switch (opcao) {
         case 1:
@@ -75,7 +117,7 @@ int main() {
             }
             break;
         case 2:
-            empresa.lista_armazens(std::cout);
+            empresa.lista_armazens(cout);
             break;
         case 3:
             if (leTexto("Sigla: ", sigla) && leTexto("Nova localizacao: ", localizacao)) {
@@ -96,7 +138,7 @@ int main() {
             }
             break;
         case 6:
-            empresa.lista_produtos(std::cout);
+            empresa.lista_produtos(cout);
             break;
         case 7:
             if (leTexto("Sigla: ", sigla) && leInteiro("Codigo: ", codigo)
@@ -115,16 +157,16 @@ int main() {
             }
             break;
         case 9:
-            if (leTexto("Sigla: ", sigla) && !empresa.mostra_existencias(sigla, std::cout)) {
-                std::cout << "Armazem inexistente.\n";
+            if (leTexto("Sigla: ", sigla) && !empresa.mostra_existencias(sigla, cout)) {
+                cout << "Armazem inexistente.\n";
             }
             break;
         case 10:
             if (leInteiro("Codigo: ", codigo)) {
                 if (empresa.quantidade_total(codigo, total)) {
-                    std::cout << "Quantidade total: " << total << " unidade(s)\n";
+                    cout << "Quantidade total: " << total << " unidade(s)\n";
                 } else {
-                    std::cout << "Produto inexistente.\n";
+                    cout << "Produto inexistente.\n";
                 }
             }
             break;
@@ -133,8 +175,16 @@ int main() {
                             "Ha mais armazens do que produtos.",
                             "Ha tantos ou menos armazens do que produtos.");
             break;
+        case 12:
+            if (leTexto("Sigla: ", sigla) && leInteiro("Codigo: ", codigo)
+                && leInteiro("Unidades vendidas: ", unidades)) {
+                mostraResultado(empresa.retira_unidades(sigla, codigo, unidades),
+                                "Unidades retiradas por venda.",
+                                "Verifique os registos, a quantidade positiva e o stock disponivel.");
+            }
+            break;
         default:
-            std::cout << "Opcao invalida.\n";
+            cout << "Opcao invalida.\n";
         }
     }
 }
