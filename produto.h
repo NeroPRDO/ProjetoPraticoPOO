@@ -1,18 +1,15 @@
-#include<string>
-#include<Colecao.h>
+#pragma once
 
-using namespace std;
+#include <string>
 
-class existencia;
+class Produto {
+private:
+    int codigo;
+    std::string designacao;
 
-class produto{
-    private:
-        int codigo;
-        string designacao;
-        Colecao<existencia*> Existencia_armazem;
-    public:
-        produto(int cod, string d);
-        int mostraQtdeTotal();
-        int get_codigo();
-        string get_designacao();
+public:
+    Produto(int codigo, const std::string& designacao);
+    int get_codigo() const;
+    const std::string& get_designacao() const;
+    bool operator<(const Produto& outro) const;
 };

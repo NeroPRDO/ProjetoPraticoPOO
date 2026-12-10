@@ -11,6 +11,7 @@ O sistema permite registar armazéns e produtos, controlar as respetivas quantid
 ## Funcionalidades
 
 - **Registo de armazéns:** criação de armazéns identificados por uma sigla e caracterizados pela sua localização.
+- **Gestão de armazéns:** listagem, alteração da localização e remoção de armazéns vazios. A sigla identifica o armazém durante toda a sua existência.
 - **Registo de produtos:** criação de produtos identificados por um código inteiro e uma designação.
 - **Gestão de existências:** adição de unidades de produtos aos armazéns, criando automaticamente um registo de existência quando necessário.
 - **Transferência de produtos:** transferência de unidades entre armazéns, verificando a existência de stock suficiente na origem e criando um registo no destino quando necessário.
@@ -18,21 +19,22 @@ O sistema permite registar armazéns e produtos, controlar as respetivas quantid
 - **Consulta de stock total:** determinação da quantidade total de um produto considerando todos os armazéns da empresa.
 - **Comparação de entidades:** verificação da existência de mais armazéns do que produtos.
 
-## Modelagem
+## Modelo de classes
 
-O sistema é estruturado em três classes principais:
+O sistema é estruturado em quatro classes:
 
+- **Empresa:** contém os armazéns e o catálogo de produtos. Verifica os registos, coordena as operações entre armazéns e calcula o stock total de um produto.
 - **Armazem:** representa um armazém e gere as existências dos produtos nele armazenados.
 - **Produto:** representa um produto através do seu código e designação.
 - **Existencia:** representa a quantidade atual de um determinado produto num determinado armazém.
 
-Cada par armazém-produto possui, no máximo, um registo de existência.
+Cada par armazém-produto possui, no máximo, um registo de existência. O armazém guarda esse registo, que referencia o produto do catálogo e mantém a quantidade. Quando a quantidade chega a zero após uma transferência, o registo é removido.
 
 ## Tecnologias e conceitos
 
 - C++
 - Programação Orientada a Objetos
-- Modelagem UML
+- Modelação UML
 - Encapsulamento e composição
 - Sobrecarga de operadores
 - Templates e coleções genéricas
@@ -49,10 +51,21 @@ O projeto inclui também um programa principal (`main`) para demonstrar as funci
 
 ## Execução
 
-O projeto foi desenvolvido para ser compilado e executado no **Microsoft Visual Studio**, como uma aplicação de consola em C++.
+No **Visual Studio 2026** com o desenvolvimento para desktop em C++ instalado, abrir `trabPOO.slnx` e executar com **Ctrl+F5**. A aplicação começa com os registos vazios e mantém os dados em memória durante a execução.
+
+## Demonstração no menu
+
+1. Na opção **1**, registar os armazéns `NORTE` em Bragança e `SUL` em Faro.
+2. Na opção **5**, registar o produto de código `1` com a designação `Detergente`.
+3. Na opção **7**, acrescentar 10 unidades do produto `1` em `NORTE`.
+4. Na opção **8**, transferir 4 unidades de `NORTE` para `SUL`. A opção **9** mostra 6 na origem e 4 no destino. A opção **10** mostra o total de 10.
+5. Tentar transferir 7 unidades de `NORTE` para `SUL` e confirmar que os dois valores continuam iguais. A opção **11** confirma que existem mais armazéns do que produtos.
+6. Usar as opções **2** e **6** para listar os registos, **3** para mudar a localização de `SUL` e **4** para tentar remover esse armazém com stock. Transferir as 4 unidades de volta para `NORTE` e repetir a remoção.
+
+Na apresentação, é possível seguir a opção **8** desde `main.cpp` até `Empresa::transfere_unidades` e `Armazem::transfereProd`. A empresa verifica os registos, e o armazém só retira unidades da origem depois de validar o stock e acrescentar as unidades no destino.
 
 ---
 
-**Unidade Curricular:** Programação Orientada por Objetos  
-**Ano letivo:** 2026/2027  
-**Curso:** Engenharia Informática
+- **Unidade Curricular:** Programação Orientada por Objetos
+- **Ano letivo:** 2026/2027
+- **Curso:** Engenharia Informática

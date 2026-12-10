@@ -1,39 +1,86 @@
-#include<armazem.h>
-#include<produto.h>
-#include<existencia.h>
-#include<iostream>
+#include "armazem.h"
+#include "produto.h"
 
-using namespace std;
+#include <ostream>
 
-armazem::armazem(string s, string loc){
-    sigla = s;
-    localizacao = loc;
+Armazem::Armazem(const std::string& sigla, const std::string& localizacao)
+    : sigla(sigla), localizacao(localizacao) {
 }
 
-string armazem::get_sigla(){
+const std::string& Armazem::get_sigla() const {
     return sigla;
 }
 
-bool armazem::find_produto(existencia* exist) const{
-    return exist;
+const std::string& Armazem::get_localizacao() const {
+    return localizacao;
 }
 
-bool armazem::addUniProd(int qtde, int cod, string des){
-    produto p(cod,des);
-    existencia e(this,&p);
-    existencia *verificador = produtos.find(e);
-    
-    if (find_produto(verificador)){
-        if (verificador->get_prod()->get_designacao() == des)
-            verificador->aumenta_qtde(qtde);
-        else
-            cout << "Ja existe outro produto com esse código";
+void Armazem::altera_localizacao(const std::string& nova_localizacao) {
+    localizacao = nova_localizacao;
+}
+
+bool Armazem::tem_stock() const {
+    return !produtos.empty();
+}
+
+bool Armazem::addUniProd(int unidades, const Produto& produto) {
+    if (unidades <= 0) {
+        return false;
     }
-    
-     else{
-        produto p (cod,des);
-        existencia e(this,&p,qtde);
-        produtos.insert(e);
+
+    Existencia nova(produto, unidades);
+    Existencia* existente = produtos.find(nova);
+    if (existente != nullptr) {
+        return existente->aumenta_qtde(unidades);
     }
-    
+
+    return produtos.insert(nova);
+}
+
+bool Armazem::transfereProd(int unidades, const Produto& produto, Armazem& destino) {
+    if (unidades <= 0 || this == &destino) {
+        return false;
+    }
+
+    Existencia chave(produto);
+    Existencia* origem = produtos.find(chave);
+    if (origem == nullptr || origem->get_qtde() < unidades) {
+        return false;
+    }
+
+    // O destino pode recusar o aumento. Só depois de o aceitar se retira da origem.
+    if (!destino.addUniProd(unidades, produto)) {
+        return false;
+    }
+
+    origem->diminui_qtde(unidades);
+    if (origem->get_qtde() == 0) {
+        produtos.erase(chave);
+    }
+    return true;
+}
+
+int Armazem::quantidade_produto(const Produto& produto) const {
+    const Existencia* existente = produtos.find(Existencia(produto));
+    if (existente == nullptr) {
+        return 0;
+    }
+    return existente->get_qtde();
+}
+
+void Armazem::mostraExist(std::ostream& saida) const {
+    if (produtos.empty()) {
+        saida << "O armazem esta sem stock.\n";
+        return;
+    }
+
+    for (Colecao<Existencia>::const_iterator i = produtos.begin(); i != produtos.end(); ++i) {
+        const Produto& produto = i->get_prod();
+        saida << produto.get_codigo() << " - " << produto.get_designacao()
+              << " | " << i->get_qtde() << " unidade(s)\n";
+    }
+}
+
+bool Armazem::operator<(const Armazem& outro) const {
+    return sigla < outro.sigla;
 }

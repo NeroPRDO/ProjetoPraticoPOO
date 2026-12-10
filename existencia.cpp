@@ -1,33 +1,38 @@
-#include<existencia.h>
-#include<armazem.h>
-#include<produto.h>
+#include "existencia.h"
+#include "produto.h"
 
-using namespace std;
+#include <climits>
 
-int existencia::get_qtde(){
-    return qtde_prod;
-}
-armazem *existencia::get_armazem(){
-    return Armazem;
-}
-produto *existencia::get_prod(){
-    return Produto;
+Existencia::Existencia(const Produto& produto, int quantidade)
+    : produto(&produto), quantidade(quantidade > 0 ? quantidade : 0) {
 }
 
-bool existencia::operator<(existencia e) const{
-
-    if (Armazem->get_sigla() != e.Armazem->get_sigla())
-        return Armazem->get_sigla() < e.Armazem->get_sigla();
-
-    return Produto->get_codigo() < e.Produto->get_codigo();
+const Produto& Existencia::get_prod() const {
+    return *produto;
 }
 
-
-existencia::existencia(const armazem *Armazem,const produto *Produto,int qtde){
-    qtde_prod = qtde;
-
+int Existencia::get_qtde() const {
+    return quantidade;
 }
 
-bool existencia::aumenta_qtde(int n){
-    qtde_prod = qtde_prod + n;
+bool Existencia::aumenta_qtde(int unidades) {
+    if (unidades <= 0 || unidades > INT_MAX - quantidade) {
+        return false;
+    }
+
+    quantidade += unidades;
+    return true;
+}
+
+bool Existencia::diminui_qtde(int unidades) {
+    if (unidades <= 0 || unidades > quantidade) {
+        return false;
+    }
+
+    quantidade -= unidades;
+    return true;
+}
+
+bool Existencia::operator<(const Existencia& outra) const {
+    return *produto < *outra.produto;
 }

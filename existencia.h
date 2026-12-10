@@ -1,20 +1,17 @@
-#include<string>
+#pragma once
 
-using namespace std;
+class Produto;
 
-class produto;
-class armazem;
+class Existencia {
+private:
+    const Produto* produto;
+    int quantidade;
 
-class existencia{
-    private:
-        int qtde_prod;
-        armazem *Armazem;
-        produto *Produto;
-    public:
-        existencia(const armazem *Armazem,const produto *Produto,int qtde = 0);
-        int get_qtde();
-        produto *get_prod();
-        armazem *get_armazem();
-        bool operator<(existencia e) const;
-        bool aumenta_qtde(int n);
+public:
+    explicit Existencia(const Produto& produto, int quantidade = 0);
+    const Produto& get_prod() const;
+    int get_qtde() const;
+    bool aumenta_qtde(int unidades);
+    bool diminui_qtde(int unidades);
+    bool operator<(const Existencia& outra) const;
 };
